@@ -1,124 +1,39 @@
-API Farmácia — Projeto integrador (Programação para Internet II)
+# Projeto integrador — Programação para Internet II
+IFPI Campus Corrente | ADS | Professor Misael Costa Júnior
 
-IFPI Campus Corrente | ADS (Turma MIV, noite) | Professor Misael Costa Júnior
+## 1. Preparação
+Java 21, Maven, IntelliJ, PostgreSQL, pgAdmin e Postman.
+No pgAdmin, crie o banco `projeto_integrador` (Databases > Create > Database), ou execute `CREATE DATABASE projeto_integrador;` conectado a outro banco.
+Abra a pasta que contém o pom.xml no IntelliJ. Em src/main/resources/application.properties, substitua SUA_SENHA pela senha local do PostgreSQL (ou configure DB_PASSWORD no ambiente). Ajuste usuário e porta se necessário. Não publique credenciais reais no GitHub.
 
-Integrantes da dupla: preencher com os nomes
-
-1. Sobre o projeto
-
-API REST para o controle de estoque de uma farmácia. Ela permite cadastrar, listar, consultar, atualizar e excluir medicamentos, com os dados salvos em um banco PostgreSQL. Este back-end será a base da interface em React das próximas aulas.
-
-Tecnologias: Java 21+, Spring Boot 3.5, Spring Web, Spring Data JPA (Hibernate), PostgreSQL e Maven.
-
-2. Entidade e atributos
-
-Entidade: Medicamento | Tabela: medicamentos | Recurso da API: /medicamentos
-
-Atributo	Tipo Java	Descrição
-id	Long	Identificador, gerado automaticamente pelo banco
-nome	String	Nome do medicamento
-descricao	String	Descrição ou indicação
-preco	BigDecimal	Preço de venda
-quantidadeEstoque	Integer	Quantidade disponível em estoque
-dataValidade	LocalDate	Data de validade (formato AAAA-MM-DD)
-3. Estrutura do código
-src/main/java/br/edu/ifpi/projeto
-├── controller   MedicamentoController   (endpoints HTTP)
-├── model        Medicamento             (entidade JPA)
-├── repository   MedicamentoRepository   (acesso ao banco)
-├── service      MedicamentoService      (regras de negócio)
-└── ApiProjetoApplication                (classe principal)
-4. Como executar
-Pré-requisitos
-
-Java 21 ou superior, Maven, PostgreSQL, pgAdmin, IntelliJ IDEA e Postman.
-
-Passo a passo
-Crie o banco no pgAdmin (Databases > Create > Database) ou execute:
-sql
-CREATE DATABASE farmacia;
-Configure o arquivo src/main/resources/application.properties:
-properties
-spring.application.name=api-projeto-base
-spring.datasource.url=jdbc:postgresql://localhost:5432/farmacia
-spring.datasource.username=${DB_USER:postgres}
-spring.datasource.password=${DB_PASSWORD}
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-server.port=8081
-Defina a senha do banco como variável de ambiente, sem gravá-la no código.
-No IntelliJ: Run > Edit Configurations > Environment variables e adicione DB_PASSWORD=sua_senha.
-Ou, no terminal do Windows (cmd): set DB_PASSWORD=sua_senha
-Execute a classe ApiProjetoApplication pelo IntelliJ, ou, na raiz do projeto:
+## 2. Execução
+Na raiz do projeto:
+```bash
 mvn clean compile
 mvn spring-boot:run
-Aguarde o log Started ApiProjetoApplication. A API fica em http://localhost:8081. A tabela medicamentos é criada automaticamente pelo Hibernate.
+```
+Ou execute ApiProjetoApplication pelo IntelliJ. Aguarde a inicialização na porta 8080.
 
-Importante: não publique a senha do banco no GitHub. Se a porta 8081 estiver ocupada, altere server.port no application.properties.
+## 3. Teste inicial
+POST http://localhost:8080/itens — Body > raw > JSON:
+```json
+{"nome":"Exemplo","descricao":"Primeiro registro"}
+```
+Esperado: HTTP 201 e objeto com ID gerado.
+GET http://localhost:8080/itens — esperado: HTTP 200 e lista JSON.
+No Query Tool do banco projeto_integrador: `SELECT * FROM itens;`
 
-5. Endpoints
+## 4. Atividade em duplas
+- Escolha um tema (biblioteca, estoque, filmes, tarefas, jogos ou outro).
+- Adapte Item e seus atributos ao tema; ajuste getters/setters, nomes das classes, imports e endpoint se renomear a entidade.
+- Teste cadastro e listagem antes de avançar. Esse é o resultado mínimo.
+- Implemente consulta por ID (findById), atualização (findById e save) e exclusão (existsById e deleteById). Retorne 404 para IDs inexistentes; 204 para exclusão bem-sucedida.
+- Desafio extra: busca ou filtro relacionado ao tema.
+- Cadastre três registros, confira no pgAdmin e reinicie a API para verificar persistência.
+- Preserve o projeto para a próxima aula: construiremos o frontend React separadamente.
 
-Base: http://localhost:8081/medicamentos
-
-Req.	Método e rota	Descrição	Respostas
-RF01	POST /medicamentos	Cadastra um medicamento	201 Created
-RF02	GET /medicamentos	Lista todos	200 OK
-RF03	GET /medicamentos/{id}	Consulta por ID	200 OK ou 404 Not Found
-RF04	PUT /medicamentos/{id}	Atualiza por ID	200 OK ou 404 Not Found
-RF05	DELETE /medicamentos/{id}	Exclui por ID	204 No Content ou 404 Not Found
-RF06	GET /medicamentos/busca?nome=dip	Busca por nome (parcial, sem diferenciar maiúsculas)	200 OK
-RF06	GET /medicamentos/estoque-baixo?limite=10	Lista medicamentos com estoque abaixo do limite (padrão: 10)	200 OK
-6. Exemplos de JSON
-Cadastro e atualização (POST e PUT)
-json
-{
-  "nome": "Dipirona 500mg",
-  "descricao": "Analgésico e antitérmico",
-  "preco": 8.50,
-  "quantidadeEstoque": 40,
-  "dataValidade": "2027-08-30"
-}
-Resposta do POST (201)
-json
-{
-  "id": 1,
-  "nome": "Dipirona 500mg",
-  "descricao": "Analgésico e antitérmico",
-  "preco": 8.50,
-  "quantidadeEstoque": 40,
-  "dataValidade": "2027-08-30"
-}
-Outros exemplos para cadastro
-json
-{
-  "nome": "Paracetamol 750mg",
-  "descricao": "Analgésico para dor e febre",
-  "preco": 12.90,
-  "quantidadeEstoque": 25,
-  "dataValidade": "2027-05-15"
-}
-json
-{
-  "nome": "Amoxicilina 500mg",
-  "descricao": "Antibiótico",
-  "preco": 29.90,
-  "quantidadeEstoque": 8,
-  "dataValidade": "2027-01-10"
-}
-7. Como testar
-No Postman, envie os POST acima com Body > raw > JSON e confirme o 201.
-Consulte a listagem com GET /medicamentos.
-Teste um ID inexistente (por exemplo, GET /medicamentos/999) e confirme o 404.
-No pgAdmin, conectado ao banco farmacia, confira os dados:
-sql
-SELECT * FROM medicamentos;
-Reinicie a aplicação e verifique se os registros foram preservados.
-8. Status das funcionalidades
-[x] RF01 — Cadastrar
-[x] RF02 — Listar
-[x] RF03 — Consultar por ID
-[x] RF04 — Atualizar
-[x] RF05 — Excluir
-[x] RF06 (opcional) — Busca por nome e estoque baixo
-
-Pendências: nenhuma até o momento. Próximo passo: construir a interface em React consumindo esta API.
+## 5. Problemas comuns
+Connection refused: confira o serviço e porta do PostgreSQL.
+Password authentication failed: confira usuário e senha.
+Database does not exist: crie o banco indicado.
+Port 8080 already in use: encerre a outra aplicação ou ajuste a porta e URLs.

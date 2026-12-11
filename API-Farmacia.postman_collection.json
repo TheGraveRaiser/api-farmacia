@@ -1,0 +1,58 @@
+{
+  "info": {
+    "_postman_id": "2c3b38b1-4407-4214-a665-c63fa9b6c7f1",
+    "name": "API-Farmacia",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58531499"
+  },
+  "item": [
+    {
+      "name": "Listar medicamentos",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nome\": \"Omeprazol 20mg\",\r\n  \"descricao\": \"Protetor gástrico\",\r\n  \"preco\": 18.90,\r\n  \"quantidadeEstoque\": 35,\r\n  \"dataValidade\": \"2027-09-12\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cadastrar medicamento",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nome\": \"Omeprazol 20mg\",\r\n  \"descricao\": \"Protetor gástrico\",\r\n  \"preco\": 19.90,\r\n  \"quantidadeEstoque\": 30,\r\n  \"dataValidade\": \"2027-09-12\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8081/medicamentos",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "medicamentos"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
